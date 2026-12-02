@@ -5,7 +5,7 @@ import FillView from './views/FillView.vue'
 import ResultView from './views/ResultView.vue'
 import AboutView from './views/AboutView.vue'
 import LoginView from './views/LoginView.vue'
-import { isLoggedIn } from './auth'
+import { initializeAuth, isLoggedIn } from './auth'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -22,7 +22,8 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
+  await initializeAuth()
   if (to.meta.requiresAuth && !isLoggedIn.value) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }

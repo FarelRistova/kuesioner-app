@@ -5,10 +5,10 @@ import sandoImage from '../assets/img/sando.png'
 
 // ====== EDIT DATA DI SINI SAJA ======
 const business = {
-  name: 'Crave Bitte',
+  name: 'Crave Bite',
   tagline: 'Small Bites, Big Happiness',
   paragraphs: [
-    'Crave Bitte adalah bisnis camilan yang menghadirkan perpaduan rasa gurihdan manis melalui Cheescuit dan Fruit Sando, dengan tampilan menarik untuk menemani momen kecil yang membahagiakan.',
+    'Crave Bite adalah bisnis camilan yang menghadirkan perpaduan rasa gurih dan manis melalui Cheesecuit dan Fruit Sando, dengan tampilan menarik untuk menemani momen kecil yang membahagiakan.',
     'Kuesioner di website ini kami buat untuk mendengar langsung pendapat pelanggan, supaya produk kami terus berkembang sesuai selera Anda.',
   ],
   vision: 'Menjadi merek dessert pilihan anak muda Indonesia yang di kenal karena kualitas, kreativitas, dan pengalaman menikmati produk yang berkesan.',
@@ -30,7 +30,7 @@ const products = [
     image: sandoImage,
     name: 'Sando',
     desc: 'Japanese Fruit Sandwich yang dibuat menggunakan roti lembut, krim premium, dan buah pilihan segar sehingga menghasilkan perpaduan rasa yang manis, ringan, dan menyegarkan.',
-    price: 'Rp 11.000',
+    price: 'Rp 12.000',
   },
 ]
 
@@ -38,7 +38,7 @@ const contact = {
   email: 'cravebite@gmail.com',
   whatsapp: '6283857303697',
   whatsappLabel: '0838-5730-3697',
-  instagram: '@cravebite.22.id',
+  instagram: 'cravebit3s',
   address: 'Universitas Bina Sarana Informatika, Margonda - Depok  ',
   hours: 'Senin – Sabtu, 09.00 – 17.00 WIB'
 }

@@ -109,7 +109,7 @@ async function submit() {
     <form @submit.prevent="submit" style="margin-top: 18px">
       <div class="card">
         <label class="field" style="margin-bottom: 0">
-          <span class="label">Nama Anda</span>
+          <span class="label">Nama Anda - NIM/NIP</span>
           <input v-model="name" class="input" maxlength="100" placeholder="Tulis nama Anda" autocomplete="name" />
         </label>
       </div>

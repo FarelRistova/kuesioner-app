@@ -8,7 +8,7 @@ Website kuesioner publik: responden bisa mengisi kuesioner lewat link, sedangkan
 
 - Buat kuesioner dengan 3 jenis pertanyaan: pilihan (pilih satu), rating 1–5, dan teks bebas
 - Link isian publik: `/isi/:id`
-- Login hardcode untuk pengelola: `admin` / `admin123`
+- Login pengelola memakai Supabase Auth; akun harus memiliki `app_metadata.role = admin`
 - Halaman hasil dan edit kuesioner hanya untuk pengguna yang sudah login
 - Halaman hasil: `/hasil/:id` — total responden, grafik batang per pertanyaan, rata-rata rating, daftar jawaban teks
 - Kuesioner yang sudah dibuat dapat diedit lewat tombol `Edit`
@@ -23,6 +23,46 @@ Website kuesioner publik: responden bisa mengisi kuesioner lewat link, sedangkan
 3. Buka **Project Settings → API**, salin:
    - **Project URL**
    - **anon / publishable key** (aman dipakai di frontend karena dibatasi RLS)
+4. Di **Authentication → Users**, buat akun admin dengan email dan password.
+   Di SQL Editor, berikan role admin ke email tersebut (ganti alamat email):
+
+   ```sql
+   update auth.users
+   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+   where email = 'admin@example.com';
+   ```
+
+   Jalankan perintah ini hanya dari SQL Editor/lingkungan tepercaya, bukan browser.
+   Pastikan satu baris akun berubah; setelahnya keluar lalu masuk kembali agar sesi
+   mendapatkan role terbaru.
+
+Jika database sudah pernah dibuat, jalankan migrasi berikut di SQL Editor untuk
+mengganti izin lama. Nama responden hanya dapat dibaca oleh akun admin:
+
+```sql
+alter table public.responses enable row level security;
+drop policy if exists "responses_select_public" on public.responses;
+drop policy if exists "responses_select_admin" on public.responses;
+create policy "responses_select_public" on public.responses
+  for select to anon using (true);
+create policy "responses_select_admin" on public.responses
+  for select to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+revoke select on public.responses from public, anon, authenticated;
+revoke select (id, survey_id, respondent_name, created_at)
+  on public.responses from public, anon, authenticated;
+grant select (id, survey_id, created_at)
+  on public.responses to anon, authenticated;
+grant select (respondent_name) on public.responses to authenticated;
+```
+
+hapus semua data di database:
+TRUNCATE TABLE
+    public.answers,
+    public.responses,
+    public.questions,
+    public.surveys
+RESTART IDENTITY CASCADE;
 
 ## 2. Jalankan di komputer
 
@@ -70,6 +110,6 @@ src/components/ChartCanvas.vue   pembungkus Chart.js
 
 ## Catatan keamanan
 
-- Login saat ini sengaja dibuat hardcode di frontend sesuai kebutuhan aplikasi. Ini hanya pembatasan akses antarmuka dan **bukan autentikasi aman untuk produksi** karena kredensial dapat dilihat dari source code dan sesi dapat dimanipulasi dari browser.
+- Login admin menggunakan Supabase Auth; akses nama di database juga dibatasi dengan RLS berdasarkan `app_metadata.role`, bukan hanya penjagaan di antarmuka.
 - Policy update/delete di `supabase/schema.sql` diperlukan agar fitur edit bekerja, tetapi policy tersebut juga masih bersifat publik. Untuk keamanan sebenarnya, gunakan Supabase Auth dan RLS berbasis `auth.uid()`/pemilik kuesioner.
 - Belum ada perlindungan spam/bot. Jika nanti ramai, pertimbangkan Cloudflare Turnstile atau mewajibkan login untuk pembuat kuesioner.

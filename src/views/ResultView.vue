@@ -46,7 +46,7 @@ async function fetchAllResponses() {
   for (let from = 0; ; from += pageSize) {
     const { data, error: err } = await supabase
       .from('responses')
-      .select('id,created_at')
+      .select('id,respondent_name,created_at')
       .eq('survey_id', surveyId)
       .order('created_at')
       .range(from, from + pageSize - 1)
@@ -144,9 +144,10 @@ function exportSurvey() {
     ['Kuesioner', survey.value.title],
     ['Total responden', responses.value.length],
     [],
-    ['No', 'Waktu mengisi', ...questions.value.map((q, index) => `Pertanyaan ${index + 1}: ${q.text}`)],
+    ['No', 'Nama responden', 'Waktu mengisi', ...questions.value.map((q, index) => `Pertanyaan ${index + 1}: ${q.text}`)],
     ...responses.value.map((response, index) => [
       index + 1,
+      response.respondent_name,
       new Date(response.created_at).toLocaleString('id-ID'),
       ...questions.value.map((q) => answersByResponse.get(response.id)?.get(q.id) ?? ''),
     ]),

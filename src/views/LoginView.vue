@@ -5,20 +5,25 @@ import { login } from '../auth'
 
 const router = useRouter()
 const route = useRoute()
-const username = ref('')
+const email = ref('')
 const password = ref('')
 const error = ref('')
 const submitting = ref(false)
 
-function submit() {
+async function submit() {
   error.value = ''
   submitting.value = true
-  if (!login(username.value.trim(), password.value)) {
-    error.value = 'Username atau password salah.'
+  try {
+    if (!await login(email.value.trim(), password.value)) {
+      error.value = 'Akun ini belum diberi akses admin.'
+      return
+    }
+    router.replace(typeof route.query.redirect === 'string' ? route.query.redirect : '/')
+  } catch (e) {
+    error.value = e.message
+  } finally {
     submitting.value = false
-    return
   }
-  router.replace(typeof route.query.redirect === 'string' ? route.query.redirect : '/')
 }
 </script>
 
@@ -31,8 +36,8 @@ function submit() {
       <div v-if="error" class="alert alert-error">{{ error }}</div>
 
       <label class="field">
-        <span class="label">Username</span>
-        <input v-model="username" class="input" autocomplete="username" required autofocus />
+        <span class="label">Email</span>
+        <input v-model="email" class="input" type="email" autocomplete="username" required autofocus />
       </label>
       <label class="field">
         <span class="label">Password</span>

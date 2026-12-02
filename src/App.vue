@@ -1,14 +1,21 @@
 <script setup>
+import { ref } from 'vue'
 import { isConfigured } from './supabase'
 import { isLoggedIn, logout } from './auth'
 import { useRouter } from 'vue-router'
 import logoImage from './assets/img/logo.png'
 
 const router = useRouter()
+const logoutError = ref('')
 
-function signOut() {
-  logout()
-  router.push({ name: 'home' })
+async function signOut() {
+  logoutError.value = ''
+  try {
+    await logout()
+    await router.push({ name: 'home' })
+  } catch (e) {
+    logoutError.value = 'Gagal keluar: ' + e.message
+  }
 }
 </script>
 
@@ -29,6 +36,7 @@ function signOut() {
   </header>
 
   <main class="container page">
+    <div v-if="logoutError" class="alert alert-error">{{ logoutError }}</div>
     <div v-if="!isConfigured" class="alert alert-warn">
       <strong>Supabase belum dikonfigurasi.</strong>
       Isi <code>VITE_SUPABASE_URL</code> dan <code>VITE_SUPABASE_ANON_KEY</code> di file
